@@ -168,6 +168,7 @@ src/
 minio/
 data*/
 archive.zip
+src.zip
 breweries.csv
 
 hw_materials/*

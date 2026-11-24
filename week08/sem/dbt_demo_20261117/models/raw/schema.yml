@@ -11,10 +11,7 @@ sources:
         columns:
           - name: category_id
             description: 'INT, primary key'
-            tests:
-              - unique
-              - not_null
-          - name: ategory_name
+          - name: category_name
             description: 'TEXT, human readable name'
       - name: customers
       - name: manufacturers

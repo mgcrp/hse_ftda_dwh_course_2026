@@ -1,0 +1,19 @@
+version: 2
+
+models:
+    - name: presentation__gmv_by_store_category
+      description: 'aaa'
+      columns:
+        - name: store_id
+          data_tests:
+            - not_null
+            - relationships:
+                to: source('postgres_business', 'stores')
+                field: store_id
+        - name: category_id
+          data_tests:
+            - not_null
+        - name: sales_sum
+          data_tests:
+            - not_null
+            - test_positive_values

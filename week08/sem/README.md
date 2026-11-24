@@ -131,10 +131,11 @@ select * from final
 - unique
 - not_null
 - accepted_values:
-    values: [1, 2, 3]
+    arguments:
+      values: [1, 2, 3]
 - relationships:
-    to: ref('<table_ref>')
-    field: id
+    to: source('postgres_business', 'stores')
+    field: store_id
 ```
     - Можно писать собственные тест-макросы `macros/custom_tests/test_positive_values.sql`
 ```
@@ -152,7 +153,28 @@ WHERE sales_sum < 0
 ```
     - Скомпилированные тесты пишутся в /target/compiled/.../models/example/schema.yml
 
-12) Материализации:
+1) analyses
+
+analyses/unexpected_store_ids.sql
+```
+select
+    store_id,
+    count(*) as row_count
+from {{ ref('presentation__gmv_by_store_category') }}
+where store_id not in (1, 2, 3)
+group by store_id
+order by store_id
+```
+
+```
+# Выполнить запрос и увидеть результат в терминале
+dbt show --select unexpected_store_ids --limit 20
+
+# Получить SQL для запуска в DBeaver или psql
+dbt compile --select unexpected_store_ids
+```
+
+2)  Материализации:
     - table
     - view
     - incremental
@@ -160,7 +182,7 @@ WHERE sales_sum < 0
 Дефолтный тип - view<br>
 Можно менять на уровне проекта, можно в каждой таблице отдельно
 
-13) `dbt seeds`
+1)  `dbt seeds`
 Cтатическая инфа, которая меняется редко
 Кладется в формате csv в папку seeds в проекте
     - `cd seeds`
@@ -175,11 +197,11 @@ id, name, code
 ```
     - `dbt seed`
 
-14) Автодока (только если вы писали описания для полей)
+1)  Автодока (только если вы писали описания для полей)
     - `dbt docs generate`
     - `dbt docs serve --port 1111`
 
-15) Существует много сторонних packages с наборами макросов
+2)  Существует много сторонних packages с наборами макросов
     - https://hub.getdbt.com
     - touch packages.yml
     - Содержание файла
@@ -191,7 +213,7 @@ packages:
     - dbt deps
     - Файлы packages лежат в директории dbt_packages
 
-16) Пишем свой тест `test_is_moscow.sql`<br>
+1)  Пишем свой тест `test_is_moscow.sql`<br>
 ```html
 {% macro test_is_moscow(model, column_name) %}
 
