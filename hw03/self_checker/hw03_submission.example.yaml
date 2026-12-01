@@ -1,0 +1,32 @@
+version: 1
+target:
+  engine: greenplum
+  dsn_env: HW03_DWH_DSN
+airflow:
+  compose_files: [docker-compose.yaml]
+  service: airflow-scheduler
+  timeout_seconds: 180
+  poll_seconds: 2
+  dags:
+    purchases: dm_purchase_full
+    deliveries: dm_delivery_partition
+    sales: dm_pharmacy_sales_incremental
+tasks:
+  purchases: {sensor: wait_for_dds, publish: publish, dq: dq}
+  deliveries: {sensor: wait_for_dds, publish: publish, dq: dq}
+  sales: {sensor: wait_for_dds, publish: publish, dq: dq}
+physical:
+  purchases: {schema: datamart, table: purchase_daily}
+  deliveries: {schema: datamart, table: delivery_daily}
+  sales: {schema: datamart, table: pharmacy_sales_daily}
+commands:
+  fixture: [./scripts/hw03_fixture]
+scenario:
+  # Включать только на отдельной тестовой копии.
+  disposable: false
+
+# StarRocks: target: {engine: starrocks, host: localhost, port: 9030,
+#                    user: checker, password_env: HW03_DWH_PASSWORD}
+# Trino: target: {engine: trino, host: localhost, port: 8080, user: checker,
+#                catalog: iceberg, http_scheme: http}
+# При другой физической колонке: physical.sales.columns: {sales_date: business_dt}

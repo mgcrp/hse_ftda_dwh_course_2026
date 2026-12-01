@@ -1,0 +1,366 @@
+version: 1
+homework: hw03
+input_schema: contract_dwh
+schema: contract_dm
+timezone: Europe/Moscow
+numeric_tolerance: '0.000001'
+inputs:
+  v_purchase_line:
+    key:
+    - purchase_bk
+    - line_no
+    columns:
+      purchase_bk:
+        type: text
+        nullable: false
+      line_no:
+        type: int
+        nullable: false
+      supplier_bk:
+        type: text
+        nullable: false
+      dc_bk:
+        type: text
+        nullable: false
+      sku:
+        type: text
+        nullable: false
+      ordered_at:
+        type: timestamptz
+        nullable: false
+      quantity:
+        type: numeric
+        nullable: false
+      unit_cost:
+        type: numeric
+        nullable: false
+      line_cost:
+        type: numeric
+        nullable: false
+      currency:
+        type: text
+        nullable: false
+  v_movement:
+    key:
+    - movement_bk
+    columns:
+      movement_bk:
+        type: text
+        nullable: false
+      movement_type:
+        type: text
+        nullable: false
+      src_type:
+        type: text
+        nullable: true
+      src_bk:
+        type: text
+        nullable: true
+      dst_type:
+        type: text
+        nullable: true
+      dst_bk:
+        type: text
+        nullable: true
+      qty:
+        type: numeric
+        nullable: false
+      dispatched_at:
+        type: timestamptz
+        nullable: true
+      moved_at:
+        type: timestamptz
+        nullable: false
+  v_sale_line:
+    key:
+    - receipt_bk
+    - line_no
+    columns:
+      receipt_bk:
+        type: text
+        nullable: false
+      line_no:
+        type: int
+        nullable: false
+      pharmacy_bk:
+        type: text
+        nullable: false
+      receipt_dt:
+        type: timestamptz
+        nullable: false
+      doc_type:
+        type: text
+        nullable: false
+      currency:
+        type: text
+        nullable: false
+      quantity:
+        type: numeric
+        nullable: false
+      line_amount:
+        type: numeric
+        nullable: false
+      is_rx_snapshot:
+        type: boolean
+        nullable: false
+  v_sku:
+    key:
+    - sku
+    columns:
+      sku:
+        type: text
+        nullable: false
+      sku_name:
+        type: text
+        nullable: false
+      category:
+        type: text
+        nullable: false
+  v_supplier:
+    key:
+    - supplier_bk
+    columns:
+      supplier_bk:
+        type: text
+        nullable: false
+      supplier_name:
+        type: text
+        nullable: false
+  v_distribution_center:
+    key:
+    - dc_bk
+    columns:
+      dc_bk:
+        type: text
+        nullable: false
+      dc_name:
+        type: text
+        nullable: false
+  v_pharmacy:
+    key:
+    - pharmacy_bk
+    columns:
+      pharmacy_bk:
+        type: text
+        nullable: false
+      pharmacy_name:
+        type: text
+        nullable: false
+      region:
+        type: text
+        nullable: false
+      city:
+        type: text
+        nullable: false
+views:
+  v_purchase_daily:
+    key:
+    - purchase_date
+    - supplier_bk
+    - dc_bk
+    - sku
+    - currency
+    columns:
+      supplier_bk:
+        type: text
+        nullable: false
+      dc_bk:
+        type: text
+        nullable: false
+      sku:
+        type: text
+        nullable: false
+      currency:
+        type: text
+        nullable: false
+      supplier_name:
+        type: text
+        nullable: false
+      dc_name:
+        type: text
+        nullable: false
+      sku_name:
+        type: text
+        nullable: false
+      category:
+        type: text
+        nullable: false
+      purchase_line_count:
+        type: int
+        nullable: false
+      purchase_qty:
+        type: numeric
+        nullable: false
+      purchase_amount:
+        type: numeric
+        nullable: false
+      avg_unit_cost:
+        type: numeric
+        nullable: true
+      purchase_date:
+        type: date
+        nullable: false
+  v_delivery_daily:
+    key:
+    - delivery_date
+    - dc_bk
+    - pharmacy_bk
+    columns:
+      dc_bk:
+        type: text
+        nullable: false
+      pharmacy_bk:
+        type: text
+        nullable: false
+      movement_count:
+        type: int
+        nullable: false
+      timed_movement_count:
+        type: int
+        nullable: false
+      late_movement_count:
+        type: int
+        nullable: false
+      delivered_qty:
+        type: numeric
+        nullable: false
+      delivery_minutes_sum:
+        type: numeric
+        nullable: false
+      avg_delivery_minutes:
+        type: numeric
+        nullable: true
+      late_share:
+        type: numeric
+        nullable: true
+      delivery_date:
+        type: date
+        nullable: false
+  v_pharmacy_sales_daily:
+    key:
+    - sales_date
+    - pharmacy_bk
+    - currency
+    columns:
+      pharmacy_bk:
+        type: text
+        nullable: false
+      currency:
+        type: text
+        nullable: false
+      pharmacy_name:
+        type: text
+        nullable: false
+      region:
+        type: text
+        nullable: false
+      city:
+        type: text
+        nullable: false
+      sale_receipt_count:
+        type: int
+        nullable: false
+      refund_receipt_count:
+        type: int
+        nullable: false
+      gross_sales_amount:
+        type: numeric
+        nullable: false
+      refund_amount:
+        type: numeric
+        nullable: false
+      net_sales_amount:
+        type: numeric
+        nullable: false
+      sold_qty:
+        type: numeric
+        nullable: false
+      returned_qty:
+        type: numeric
+        nullable: false
+      net_qty:
+        type: numeric
+        nullable: false
+      rx_net_sales_amount:
+        type: numeric
+        nullable: false
+      avg_sale_receipt:
+        type: numeric
+        nullable: true
+      sales_date:
+        type: date
+        nullable: false
+  v_refresh_log:
+    key:
+    - dag_id
+    - run_id
+    columns:
+      dag_id:
+        type: text
+        nullable: false
+      run_id:
+        type: text
+        nullable: false
+      batch_id:
+        type: text
+        nullable: false
+      status:
+        type: text
+        nullable: false
+      strategy:
+        type: text
+        nullable: false
+      scope_json:
+        type: text
+        nullable: false
+      rows_written:
+        type: int
+        nullable: false
+      business_date:
+        type: date
+        nullable: false
+  v_dq_results:
+    key:
+    - dag_id
+    - run_id
+    - check_id
+    columns:
+      dag_id:
+        type: text
+        nullable: false
+      run_id:
+        type: text
+        nullable: false
+      check_id:
+        type: text
+        nullable: false
+      status:
+        type: text
+        nullable: false
+      sample_keys:
+        type: text
+        nullable: false
+      violation_count:
+        type: int
+        nullable: false
+  v_dds_readiness:
+    key:
+    - dataset
+    - business_date
+    columns:
+      dataset:
+        type: text
+        nullable: false
+      status:
+        type: text
+        nullable: false
+      row_count:
+        type: int
+        nullable: false
+      business_date:
+        type: date
+        nullable: false
+marts:
+  purchases: v_purchase_daily
+  deliveries: v_delivery_daily
+  sales: v_pharmacy_sales_daily

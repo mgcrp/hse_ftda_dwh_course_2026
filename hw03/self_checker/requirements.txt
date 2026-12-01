@@ -1,0 +1,4 @@
+PyYAML>=6.0,<7
+psycopg2-binary>=2.9,<3
+PyMySQL>=1.1,<2
+trino>=0.330,<1
