@@ -1,0 +1,96 @@
+name: seminar10-redash
+
+x-redash-environment: &redash-environment
+  REDASH_DATABASE_URL: postgresql://redash:${POSTGRES_PASSWORD:-redash_demo}@postgres:5432/redash
+  REDASH_REDIS_URL: redis://redis:6379/0
+  REDASH_COOKIE_SECRET: ${REDASH_COOKIE_SECRET:-seminar10-local-cookie-secret-change-for-production}
+  REDASH_SECRET_KEY: ${REDASH_SECRET_KEY:-seminar10-local-encryption-key-change-for-production}
+  REDASH_HOST: http://localhost:${REDASH_PORT:-5001}
+  REDASH_GUNICORN_BIND: 0.0.0.0:5000
+  REDASH_LOG_LEVEL: INFO
+
+x-redash-service: &redash-service
+  image: redash/redash:26.9.0
+  restart: unless-stopped
+  environment: *redash-environment
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  depends_on:
+    init:
+      condition: service_completed_successfully
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: redash
+      POSTGRES_USER: redash
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-redash_demo}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U redash -d redash"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  init:
+    image: redash/redash:26.9.0
+    command: create_db
+    restart: "no"
+    environment: *redash-environment
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  server:
+    <<: *redash-service
+    command: server
+    environment:
+      <<: *redash-environment
+      REDASH_WEB_WORKERS: "2"
+    ports:
+      - "127.0.0.1:${REDASH_PORT:-5001}:5000"
+
+  scheduler:
+    <<: *redash-service
+    command: scheduler
+
+  scheduled_worker:
+    <<: *redash-service
+    command: worker
+    environment:
+      <<: *redash-environment
+      QUEUES: scheduled_queries,schemas
+      WORKERS_COUNT: "1"
+
+  adhoc_worker:
+    <<: *redash-service
+    command: worker
+    environment:
+      <<: *redash-environment
+      QUEUES: queries
+      WORKERS_COUNT: "1"
+
+  worker:
+    <<: *redash-service
+    command: worker
+    environment:
+      <<: *redash-environment
+      QUEUES: periodic,emails,default
+      WORKERS_COUNT: "1"
+
+volumes:
+  postgres-data:
