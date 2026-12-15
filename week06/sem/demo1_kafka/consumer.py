@@ -6,7 +6,7 @@ KAFKA_TOPIC_NAME = ["service_backend_feed"]
 KAFKA_CONSUMER_GROUP = "backend"
 
 consumer = KafkaConsumer(
-    bootstrap_servers=f"{KAFKA_HOST}:9092",
+    bootstrap_servers=f"{KAFKA_HOST}:29095",
     value_deserializer=lambda v: json.loads( v.decode("utf-8") ),
     auto_offset_reset="earliest",
     group_id=KAFKA_CONSUMER_GROUP

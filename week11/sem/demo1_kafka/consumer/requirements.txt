@@ -1,0 +1,3 @@
+influxdb
+confluent-kafka
+kafka-python

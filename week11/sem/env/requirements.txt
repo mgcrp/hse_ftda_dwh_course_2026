@@ -1,0 +1,5 @@
+jupyter
+ipykernel
+pyspark==4.0.5
+kafka-python
+tqdm
